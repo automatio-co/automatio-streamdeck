@@ -25,7 +25,8 @@ jobs:
         uses: actions/upload-artifact@v6
         with: { name: plugin, path: dist/ }
   app:
-    runs-on: windows-latest
+    # The newer Windows image cannot create the key with which the app stores the settings of a plugin.
+    runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
