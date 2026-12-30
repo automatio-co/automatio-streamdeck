@@ -44,7 +44,7 @@ function pictureOf({ face, label }: KeyState): string {
 		case 'idle':
 			return idlePicture(label)
 		case 'working':
-			return workingPicture(label, (Date.now() - face.since) / 1000)
+			return workingPicture(label, Math.round((Date.now() - face.since) / 1000))
 		case 'answer':
 			return answerPicture(label, face.text)
 		case 'problem':

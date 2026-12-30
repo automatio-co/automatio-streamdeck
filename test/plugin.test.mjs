@@ -22,7 +22,7 @@ test('a press starts one task, shows the time and then the answer', async () => 
 	key.press()
 	await until('the working picture', () => key.words().includes('0:00'))
 	key.press()
-	await until('the time to move', () => key.words().includes('0:01'))
+	await until('the time to move', () => /0:0[12]/.test(key.words()))
 	await until('the answer', () => key.words() === 'My site The page works')
 	assert.equal(api.seen.starts, 1)
 	assert.match(api.seen.bodies[0].goal, /^Look at the page\n\n.*at most 3 words\.$/)

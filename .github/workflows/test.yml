@@ -22,7 +22,7 @@ jobs:
       - run: npm run validate
       - run: npm run pack
       - if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: plugin, path: dist/ }
   app:
     runs-on: windows-latest
@@ -44,5 +44,5 @@ jobs:
         shell: pwsh
         run: test/app.ps1
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: app, path: shots/ }

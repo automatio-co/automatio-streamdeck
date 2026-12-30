@@ -38,7 +38,7 @@ export const idlePicture = (label: string): string =>
 	frame('#0b0b10', label ? mark(42, 14, 60) + block(label, 80, 58, '#ffffff', [24, 21, 18]) : mark(32, 32, 80))
 
 export function workingPicture(label: string, seconds: number): string {
-	const time = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`
+	const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 	return frame(
 		'#3b0a78',
 		mark(52, 10, 40) + block(time, 52, 44, '#ffffff', [34]) + block(label || 'Working', 98, 42, '#d9c8ff', SMALL)

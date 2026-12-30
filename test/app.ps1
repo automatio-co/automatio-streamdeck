@@ -33,13 +33,22 @@ $bundle = "ai.automatio.agent.sdPlugin\bin\plugin.js"
 Start-Process node -ArgumentList "test/api.mjs" -NoNewWindow
 npx streamdeck dev
 npx streamdeck link ai.automatio.agent.sdPlugin
+(New-Object -ComObject Shell.Application).MinimizeAll()
 Start-Process "C:\Program Files\Elgato\StreamDeck\StreamDeck.exe"
 Start-Sleep 45
 node test/place.mjs
 Start-Sleep 3
-Save-Screen "1-placed"
-Click-At 601 294; Start-Sleep 4; Save-Screen "2-settings"
-Click-At 610 204; Start-Sleep 1; Save-Screen "3-device-menu"
-[System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep 1
-Click-At 959 203; Start-Sleep 3; Save-Screen "4-preferences"
+Click-At 601 294; Start-Sleep 3; Save-Screen "1-settings"
+# From the task field with the Tab key to the API key and to the button that tests it.
+Click-At 860 730
+foreach ($i in 1..3) { [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 300 }
+[System.Windows.Forms.SendKeys]::SendWait("good-key"); Start-Sleep 1; Save-Screen "2-key"
+[System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 300
+[System.Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 2; Save-Screen "3-key-tested"
+# The button beside the bin presses the key.
+Click-At 977 617; Start-Sleep 1; Save-Screen "4-working"; Start-Sleep 5; Save-Screen "5-answer"
+Click-At 690 294; Start-Sleep 2; Click-At 977 617; Start-Sleep 3; Save-Screen "6-search"
 Get-ChildItem ai.automatio.agent.sdPlugin/logs -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_ }
+$seen = Invoke-RestMethod "http://127.0.0.1:8099/seen"
+$seen | ConvertTo-Json -Depth 5
+if ($seen.keyTests -ne 1 -or $seen.starts -ne 1 -or $seen.searches -ne 1) { throw "The app did not press the keys as wanted" }
