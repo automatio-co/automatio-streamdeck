@@ -30,6 +30,8 @@ New-Item -ItemType Directory -Force "$data\Plugins" | Out-Null
 # The only change to the plugin: it calls the stand-in on this machine instead of automatio.ai.
 $bundle = "ai.automatio.agent.sdPlugin\bin\plugin.js"
 (Get-Content $bundle -Raw).Replace('"https://automatio.ai"', '"http://127.0.0.1:8099"') | Set-Content $bundle -NoNewline
+$m = "ai.automatio.agent.sdPlugin\manifest.json"
+(Get-Content $m -Raw).Replace('"Version": "24"', '"Version": "24", "Debug": "enabled"') | Set-Content $m
 Start-Process node -ArgumentList "test/api.mjs" -NoNewWindow
 npx streamdeck dev
 npx streamdeck link ai.automatio.agent.sdPlugin
@@ -51,7 +53,7 @@ Get-ChildItem "$data\logs" -Filter "*automatio*" | ForEach-Object { "== $($_.Nam
 # Switch the MCP Deck on, a virtual device whose keys can be pressed.
 Click-At 1188 324; Start-Sleep 1; Click-At 978 691; Start-Sleep 3; Save-Screen "6-mcp-deck"
 node -e "import('./test/mcp.mjs').then(async ({connect}) => { const m = connect(); await m.start(); console.log(JSON.stringify(await m.call('device_list'))); m.close() })"
-Get-ChildItem ai.automatio.agent.sdPlugin/logs -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_ }
+Get-ChildItem ai.automatio.agent.sdPlugin/logs -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_ | ForEach-Object { $_.Substring(0, [Math]::Min(500, $_.Length)) } }
 $seen = Invoke-RestMethod "http://127.0.0.1:8099/seen"
 $seen | ConvertTo-Json -Depth 5
 # if ($seen.keyTests -ne 1 -or $seen.starts -ne 1 -or $seen.searches -ne 1) { throw "The app did not press the keys as wanted" }
