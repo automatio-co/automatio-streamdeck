@@ -25,7 +25,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with: { name: plugin, path: dist/ }
   app:
-    # The newer Windows image cannot create the key with which the app stores the settings of a plugin.
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -46,4 +45,4 @@ jobs:
         run: test/app.ps1
       - if: always()
         uses: actions/upload-artifact@v6
-        with: { name: app, path: shots/ }
+        with: { name: app, path: "shots/\nfilm/" }

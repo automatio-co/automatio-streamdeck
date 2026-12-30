@@ -39,7 +39,7 @@ export async function startApi(port = 0) {
 		if (request.url === '/api/v1/tools/web_search') {
 			const { query } = JSON.parse(text)
 			seen.searches++
-			const results = query === 'nothing' ? [] : [{ title: 'First <result> & more', url: 'https://example.com/first' }]
+			const results = query === 'nothing' ? [] : [{ title: process.env.TITLE ?? 'First <result> & more', url: 'https://example.com/first' }]
 			return answer(200, { data: { results } })
 		}
 		if (request.url === '/api/v1/agent') {
@@ -57,7 +57,7 @@ export async function startApi(port = 0) {
 		seen.looks++
 		const word = job.goal.split(/\s/)[0]
 		const end = { FAIL: 'failed', ASK: 'awaiting_input', STOP: 'cancelled' }[word] ?? 'completed'
-		answer(200, { jobId: job.jobId, status: end, result: end === 'completed' ? 'The page works' : null })
+		answer(200, { jobId: job.jobId, status: end, result: end === 'completed' ? (process.env.ANSWER ?? 'The page works') : null })
 	})
 	await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
 	return { url: `http://127.0.0.1:${server.address().port}`, jobs, seen, close: () => server.close() }

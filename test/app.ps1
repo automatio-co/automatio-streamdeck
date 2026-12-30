@@ -28,32 +28,41 @@ function Click-At($x, $y, $holdMs = 60) {
 $data = "$env:APPDATA\Elgato\StreamDeck"
 New-Item -ItemType Directory -Force "$data\Plugins" | Out-Null
 
-# The only change to the plugin: it calls the stand-in on this machine instead of automatio.ai.
-$bundle = "ai.automatio.agent.sdPlugin\bin\plugin.js"
-(Get-Content $bundle -Raw).Replace('"https://automatio.ai"', '"http://127.0.0.1:8099"') | Set-Content $bundle -NoNewline
+node test/press-in-app.mjs
 $m = "ai.automatio.agent.sdPlugin\manifest.json"
 (Get-Content $m -Raw).Replace('"Version": "24"', '"Version": "24", "Debug": "enabled"') | Set-Content $m
+# What the service really answered to this task and this search on 30 December 2026.
+$env:ANSWER = "OK"; $env:TITLE = "10-Day Weather Forecast for Tallinn, Harju, Estonia"
 Start-Process node -ArgumentList "test/api.mjs" -NoNewWindow
 npx streamdeck dev
 npx streamdeck link ai.automatio.agent.sdPlugin
 (New-Object -ComObject Shell.Application).MinimizeAll()
 Start-Process "C:\Program Files\Elgato\StreamDeck\StreamDeck.exe"
 Start-Sleep 45
+# A film of the app window, five pictures a second.
+New-Item -ItemType Directory -Force film | Out-Null
+$film = Start-ThreadJob -ArgumentList "$PWD\film" -ScriptBlock {
+    param($folder)
+    Add-Type -AssemblyName System.Drawing
+    $bmp = New-Object System.Drawing.Bitmap 932, 756
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    foreach ($i in 1..300) {
+        $g.CopyFromScreen(494, 131, 0, 0, $bmp.Size)
+        $bmp.Save(("{0}\{1:d3}.png" -f $folder, $i))
+        Start-Sleep -Milliseconds 170
+    }
+}
+Start-Sleep 2
 node test/place.mjs
-Start-Sleep 3
-Click-At 601 294; Start-Sleep 3; Save-Screen "1-settings"
+Start-Sleep 2; Click-At 601 294; Start-Sleep 2; Save-Screen "1-settings"
+Start-Sleep 5; Save-Screen "2-pressed"
+Start-Sleep 8; Save-Screen "3-answers"
 # From the task field with the Tab key to the API key and to the button that tests it.
 Click-At 860 730
-foreach ($i in 1..3) { [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 300 }
-[System.Windows.Forms.SendKeys]::SendWait("good-key"); Start-Sleep 1; Save-Screen "2-key"
-[System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 300
-[System.Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 2; Save-Screen "3-key-tested"
-Get-Content "$data\logs\StreamDeck.json" -Tail 60 | ForEach-Object { $l = $_ | ConvertFrom-Json; "$($l.timestamp) $($l.level) $($l.module) $($l.func): $($l.message)" }
-cmdkey /list
-reg query "HKCU\Software\Elgato Systems GmbH\StreamDeck" /s | Select-String -Pattern "automatio|Global" -Context 0,3
-Click-At 959 203; Start-Sleep 2; Click-At 1188 324; Start-Sleep 1; Click-At 978 529; Start-Sleep 2; [Mouse]::Wheel(-20); Start-Sleep 1; Save-Screen "6-scrolled"; Click-At 972 672; Start-Sleep 5; Save-Screen "7-mcp-deck"
-node test/press.mjs; Start-Sleep 2; Save-Screen "8-placed"
-Get-ChildItem ai.automatio.agent.sdPlugin/logs -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_ | ForEach-Object { $_.Substring(0, [Math]::Min(500, $_.Length)) } }
+foreach ($i in 1..4) { [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 300 }
+[System.Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 2; Save-Screen "4-key-tested"
+Click-At 690 294; Start-Sleep 3; Save-Screen "5-search-settings"
+Wait-Job $film -Timeout 90 | Out-Null
 $seen = Invoke-RestMethod "http://127.0.0.1:8099/seen"
 $seen | ConvertTo-Json -Depth 5
-# if ($seen.keyTests -ne 1 -or $seen.starts -ne 1 -or $seen.searches -ne 1) { throw "The app did not press the keys as wanted" }
+if ($seen.keyTests -ne 1 -or $seen.starts -ne 1 -or $seen.searches -ne 1) { throw "The plugin did not do its two jobs and the key test in the app" }
