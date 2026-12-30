@@ -36,6 +36,7 @@ export function connect(program = 'C:\\Program Files\\Elgato\\StreamDeck\\stream
 	}
 	return {
 		call,
+		tools: async () => (await ask('tools/list', {})).tools,
 		async start() {
 			await ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })
 			send({ method: 'notifications/initialized' })

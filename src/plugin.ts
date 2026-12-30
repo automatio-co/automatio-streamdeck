@@ -49,7 +49,6 @@ streamDeck.ui.onSendToPlugin(async (ev) => {
 	await streamDeck.ui.sendToPropertyInspector({ keyTest: message })
 })
 
-streamDeck.logger.setLevel('trace')
 streamDeck.actions.registerAction(new RunTask())
 streamDeck.actions.registerAction(new SearchWeb())
 streamDeck.connect()

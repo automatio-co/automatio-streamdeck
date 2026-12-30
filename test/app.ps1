@@ -51,8 +51,8 @@ foreach ($i in 1..3) { [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start
 Get-Content "$data\logs\StreamDeck.json" -Tail 60 | ForEach-Object { $l = $_ | ConvertFrom-Json; "$($l.timestamp) $($l.level) $($l.module) $($l.func): $($l.message)" }
 cmdkey /list
 reg query "HKCU\Software\Elgato Systems GmbH\StreamDeck" /s | Select-String -Pattern "automatio|Global" -Context 0,3
-Click-At 959 203; Start-Sleep 2; Click-At 1188 324; Start-Sleep 1; Click-At 978 529; Start-Sleep 2; [Mouse]::Wheel(-20); Start-Sleep 1; Save-Screen "6-scrolled"; Click-At 978 680; Start-Sleep 3; Save-Screen "7-mcp-deck"
-node -e "import('./test/mcp.mjs').then(async ({connect}) => { const m = connect(); await m.start(); console.log(JSON.stringify(await m.call('device_list'))); m.close() })"
+Click-At 959 203; Start-Sleep 2; Click-At 1188 324; Start-Sleep 1; Click-At 978 529; Start-Sleep 2; [Mouse]::Wheel(-20); Start-Sleep 1; Save-Screen "6-scrolled"; Click-At 972 672; Start-Sleep 5; Save-Screen "7-mcp-deck"
+node test/press.mjs; Start-Sleep 2; Save-Screen "8-placed"
 Get-ChildItem ai.automatio.agent.sdPlugin/logs -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_ | ForEach-Object { $_.Substring(0, [Math]::Min(500, $_.Length)) } }
 $seen = Invoke-RestMethod "http://127.0.0.1:8099/seen"
 $seen | ConvertTo-Json -Depth 5
