@@ -13,6 +13,8 @@ Examples for a task:
 - *What is the newest version of Node.js? Answer only the number.*
 - *Will it rain in Tallinn tomorrow? Answer yes or no and the temperature.*
 
+![The Stream Deck app with two keys of this plugin: one says OK, the other shows a weather page](docs/stream-deck.png)
+
 ## Set it up
 
 1. Create an API key at https://automatio.ai/integrations?tab=api-keys. Tick **Agent runs** and then **Data tools** below it.
