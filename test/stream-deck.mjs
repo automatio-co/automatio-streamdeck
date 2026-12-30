@@ -21,7 +21,7 @@ export const until = async (what, test, ms = 15_000) => {
 
 export async function startApi(port = 0) {
 	const jobs = new Map()
-	const seen = { starts: 0, looks: 0, searches: 0, keyTests: 0, bodies: [] }
+	const seen = { starts: 0, looks: 0, searches: 0, keyTests: 0, bodies: [], urls: [] }
 	const server = createServer(async (request, response) => {
 		let text = ''
 		for await (const part of request) text += part
@@ -29,6 +29,7 @@ export async function startApi(port = 0) {
 			response.writeHead(code, { 'content-type': 'application/json' })
 			response.end(JSON.stringify(body))
 		}
+		seen.urls.push(`${request.url} ${request.headers.authorization === 'Bearer good-key'}`)
 		if (request.url === '/seen') return answer(200, seen)
 		if (request.headers.authorization !== 'Bearer good-key') return answer(401, { error: 'Invalid API key' })
 		if (request.url === '/api/v1/me') {

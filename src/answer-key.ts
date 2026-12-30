@@ -7,7 +7,7 @@ import streamDeck, {
 	type WillAppearEvent,
 	type WillDisappearEvent,
 } from '@elgato/streamdeck'
-import { Api, ApiError } from './api.js'
+import { Api, ApiError, NO_KEY } from './api.js'
 import type { Outcome } from './jobs.js'
 import { answerPicture, asImage, idlePicture, problemPicture, workingPicture } from './picture.js'
 
@@ -119,7 +119,7 @@ export abstract class AnswerKey<T extends KeySettings> extends SingletonAction<T
 		this.#show(state)
 		try {
 			const { apiKey } = await streamDeck.settings.getGlobalSettings<GlobalSettings>()
-			const missing = apiKey?.trim() ? this.missing(settings) : 'Add your API key in the settings of the key'
+			const missing = apiKey?.trim() ? this.missing(settings) : NO_KEY
 			if (missing) throw new Error(missing)
 			const outcome = await this.work(new Api(apiKey ?? ''), settings, (url) => {
 				state.url = url

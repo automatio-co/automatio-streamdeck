@@ -1,5 +1,7 @@
 export const BASE_URL = 'https://automatio.ai'
 
+export const NO_KEY = 'Add your API key in the settings of the key'
+
 const REQUEST_TIMEOUT_MS = 90_000
 
 export type TaskStatus = 'running' | 'awaiting_input' | 'completed' | 'failed' | 'cancelled'
@@ -50,7 +52,7 @@ export class Api {
 	}
 
 	async #call(path: string, body?: object): Promise<any> {
-		if (!this.#key) throw new ApiError('Add your API key in the settings of the key', 401)
+		if (!this.#key) throw new ApiError(NO_KEY)
 
 		let response: Response
 		let text: string
