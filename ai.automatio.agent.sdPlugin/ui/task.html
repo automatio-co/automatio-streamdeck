@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Run a Task</title>
+		<script src="sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Task">
+			<sdpi-textarea setting="goal" rows="5" maxlength="4000" placeholder="Open https://example.com and say if the page works. Answer OK or DOWN."></sdpi-textarea>
+		</sdpi-item>
+		<sdpi-item label="Longest answer">
+			<sdpi-select setting="words" value-type="number" default="8">
+				<option value="3">3 words</option>
+				<option value="8">8 words</option>
+				<option value="15">15 words</option>
+				<option value="25">25 words</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Text on the key">
+			<sdpi-textfield setting="label" maxlength="30" placeholder="Website check"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="API key">
+			<sdpi-password setting="apiKey" global></sdpi-password>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-button id="test">Test the key</sdpi-button>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-button id="create">Create an API key</sdpi-button>
+		</sdpi-item>
+		<script src="settings.js"></script>
+	</body>
+</html>

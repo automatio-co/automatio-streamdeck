@@ -1,0 +1,48 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plugin:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
+      - run: npm run pack
+      - if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with: { name: plugin, path: dist/ }
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build
+      - name: install the real Stream Deck app
+        shell: pwsh
+        run: |
+          curl.exe -sSLo "$env:RUNNER_TEMP\sd.msi" https://edge.elgato.com/egc/windows/sd/Stream_Deck_8.0.1.24641.msi
+          (Get-FileHash "$env:RUNNER_TEMP\sd.msi").Hash
+          $p = Start-Process msiexec -ArgumentList "/i `"$env:RUNNER_TEMP\sd.msi`" /qn /norestart /l*v `"$env:RUNNER_TEMP\sd.log`"" -Wait -PassThru
+          "msiexec ended with $($p.ExitCode)"
+          Get-ChildItem "C:\Program Files\Elgato\StreamDeck" | Select-Object -First 30 Name
+      - name: start the plugin in the app
+        shell: pwsh
+        run: test/app.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: app, path: shots/ }

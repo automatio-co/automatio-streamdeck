@@ -1,0 +1,64 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "Automatio",
+	"Version": "1.0.0.0",
+	"Author": "Automatio",
+	"UUID": "ai.automatio.agent",
+	"Description": "Start a task for the Automatio AI agent with one key and read the answer on it.",
+	"URL": "https://automatio.ai",
+	"Category": "Automatio",
+	"CategoryIcon": "imgs/plugin/category",
+	"Icon": "imgs/plugin/icon",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24"
+	},
+	"Actions": [
+		{
+			"Name": "Run a Task",
+			"UUID": "ai.automatio.agent.task",
+			"Icon": "imgs/actions/task/icon",
+			"Tooltip": "Gives a task to the AI agent and shows its answer on the key. Hold the key to open the task.",
+			"PropertyInspectorPath": "ui/task.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/plugin/key"
+				}
+			]
+		},
+		{
+			"Name": "Search the Web",
+			"UUID": "ai.automatio.agent.search",
+			"Icon": "imgs/actions/search/icon",
+			"Tooltip": "Shows the title of the first result on the key. Hold the key to open the page.",
+			"PropertyInspectorPath": "ui/search.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/plugin/key"
+				}
+			]
+		}
+	]
+}

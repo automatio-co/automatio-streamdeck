@@ -1,0 +1,25 @@
+{
+  "name": "automatio-streamdeck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stream Deck plugin: start a task for the Automatio AI agent with one key and read the answer on it.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "validate": "streamdeck validate ai.automatio.agent.sdPlugin",
+    "pack": "streamdeck pack ai.automatio.agent.sdPlugin --output dist --force"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.8",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "ws": "^8.23.4"
+  }
+}

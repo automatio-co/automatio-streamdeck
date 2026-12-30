@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Search the Web</title>
+		<script src="sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Search">
+			<sdpi-textfield setting="query" maxlength="300" placeholder="weather in Tallinn tomorrow"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Text on the key">
+			<sdpi-textfield setting="label" maxlength="30" placeholder="Weather"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="API key">
+			<sdpi-password setting="apiKey" global></sdpi-password>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-button id="test">Test the key</sdpi-button>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-button id="create">Create an API key</sdpi-button>
+		</sdpi-item>
+		<script src="settings.js"></script>
+	</body>
+</html>
