@@ -19,7 +19,7 @@ export const until = async (what, test, ms = 15_000) => {
 	}
 }
 
-export async function startApi() {
+export async function startApi(port = 0) {
 	const jobs = new Map()
 	const seen = { starts: 0, looks: 0, bodies: [] }
 	const server = createServer(async (request, response) => {
@@ -53,7 +53,7 @@ export async function startApi() {
 		const end = { FAIL: 'failed', ASK: 'awaiting_input', STOP: 'cancelled' }[word] ?? 'completed'
 		answer(200, { jobId: job.jobId, status: end, result: end === 'completed' ? 'The page works' : null })
 	})
-	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+	await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
 	return { url: `http://127.0.0.1:${server.address().port}`, jobs, seen, close: () => server.close() }
 }
 
