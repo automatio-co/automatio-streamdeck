@@ -17,8 +17,17 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 
 export const taskPage = (jobId: string): string => `${BASE_URL}/chat/${encodeURIComponent(jobId)}`
 
+/** An agent can begin with a remark about its work. The line separates that from the answer. */
+const LINE = /^[ \t*`]*={3,}[ \t]*TEXT[ \t]*={3,}[ \t*`]*$/im
+
+function textOnly(result: string): string {
+	const line = LINE.exec(result)
+	if (!line) return result.trim()
+	return result.slice(line.index + line[0].length).trim() || result.slice(0, line.index).trim()
+}
+
 export function goalWithLimit(goal: string, words: number): string {
-	return `${goal.trim()}\n\nThe answer is shown on a small key. Give only the answer, as plain text without Markdown and without links, in at most ${words} words.`
+	return `${goal.trim()}\n\nThe answer is shown on a small key. Give only the answer, as plain text without Markdown and without links, in at most ${words} words. Write a line that holds only === TEXT === directly before the answer: what stands above that line is not shown.`
 }
 
 async function start(api: Api, goal: string): Promise<Task> {
@@ -52,7 +61,7 @@ export async function runTask(api: Api, goal: string, words: number, onStart: (u
 	}
 	if (task.status === 'awaiting_input') throw new Error('The agent has a question. Hold the key to answer')
 	if (task.status === 'cancelled') throw new Error('The task was stopped')
-	const answer = task.result?.trim()
+	const answer = textOnly(task.result ?? '')
 	if (task.status === 'failed') throw new Error(answer?.slice(0, NOTES_LIMIT) || 'The task failed')
 	if (!answer) throw new Error(task.resultWithheld ?? 'The task ended without an answer')
 	return { answer, url }
